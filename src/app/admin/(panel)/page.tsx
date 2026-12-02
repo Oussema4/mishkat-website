@@ -17,6 +17,7 @@ import { formatTunisianPhone } from "@/lib/tunisia";
 import { deleteSelectedOrders } from "@/app/admin/actions";
 import { requireAdmin } from "@/server/auth";
 import { syncStaleMaystroOrders } from "@/server/maystro";
+import { arrivedAt } from "@/server/order-sort";
 
 const PAGE_SIZE = 25;
 
@@ -56,7 +57,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
       .select()
       .from(orders)
       .where(where)
-      .orderBy(desc(orders.createdAt), desc(orders.id))
+      // Newest first; a postponed order comes back on top on its day (arrivedAt).
+      .orderBy(desc(arrivedAt()), desc(orders.id))
       .limit(PAGE_SIZE)
       .offset((page - 1) * PAGE_SIZE),
     db.select({ total: count() }).from(orders).where(where),

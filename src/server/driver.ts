@@ -6,6 +6,7 @@ import { cache } from "react";
 import { db } from "@/db";
 import { driverLedger, drivers, orderItems, orders, orderStatusHistory } from "@/db/schema";
 import { DRIVER_COOKIE, verifyDriverSession } from "@/lib/driver-session";
+import { arrivedAt, stillPostponed } from "@/server/order-sort";
 
 /** The signed-in, active driver, or null. Checks the database so a paused driver or a new code locks the phone out at once. */
 export const getCurrentDriver = cache(async () => {
@@ -34,7 +35,8 @@ const inRange = (range: DayRange) =>
 
 /**
  * Orders still with the driver: given to him and neither delivered nor cancelled. Newest order
- * first, like the dashboard's list; the postponed ones always at the bottom, nearest day first.
+ * first, like the dashboard's list; a postponed order comes back on top on its day (arrivedAt),
+ * and the ones still waiting for their day stay at the bottom, nearest day first.
  */
 export async function openDriverOrders(driverId: number, range: DayRange) {
   return withItems(
@@ -43,9 +45,10 @@ export async function openDriverOrders(driverId: number, range: DayRange) {
       .from(orders)
       .where(and(eq(orders.driverId, driverId), notInArray(orders.status, ["delivered", "cancelled"]), inRange(range)))
       .orderBy(
-        sql`case when ${orders.status} = 'postponed' then 1 else 0 end`,
-        sql`case when ${orders.status} = 'postponed' then coalesce(${orders.postponedUntil}, '9999-12-31') end`,
-        desc(orders.createdAt),
+        stillPostponed(),
+        // Among those still waiting, the nearest day first.
+        sql`case when ${stillPostponed()} = 1 then coalesce(${orders.postponedUntil}, '9999-12-31') end`,
+        desc(arrivedAt()),
         desc(orders.id),
       ),
   );
