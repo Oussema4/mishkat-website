@@ -63,8 +63,9 @@ export async function DriverScreen({
       onWay: o.onWayAt ? `في الطريق · ${time(o.onWayAt)}` : null,
       postponed: o.status === "postponed" ? (o.postponedUntil ? postponedLabel(o.postponedUntil) : "مؤجّل") : null,
       postponedUntil: o.postponedUntil,
-      // Postponed by the shop (a "no answer" alone stays white).
-      waiting: o.status === "postponed",
+      // Yellow while still put off; on its day (or after) it is back among the others, white like
+      // them, with its "postponed for today" badge. A "no answer" alone stays white.
+      waiting: o.status === "postponed" && (!o.postponedUntil || o.postponedUntil > today),
       whatsapp: whatsappLink(o.phone, `السلام عليكم ${o.firstName}، معاك ${driver.name} موزّع مشكاة. عندي الطلب متاعك (${products}).`),
     };
   });
