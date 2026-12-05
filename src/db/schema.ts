@@ -179,6 +179,25 @@ export const orders = sqliteTable(
  * Connections blocked from the dashboard: their orders and started checkouts are refused until
  * expiresAt. kind "ip": an order's connection hash (the only kind used; "phone" is kept free).
  */
+/**
+ * A delivery person's phone that accepted order notifications (Web Push, see src/server/push.ts).
+ * One row per phone/browser; removed when the push service says it is gone.
+ */
+export const driverPushSubscriptions = sqliteTable(
+  "driver_push_subscriptions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    driverId: integer("driver_id")
+      .notNull()
+      .references(() => drivers.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+  },
+  (t) => [uniqueIndex("driver_push_endpoint_idx").on(t.endpoint), index("driver_push_driver_idx").on(t.driverId)],
+);
+
 export const blockedCustomers = sqliteTable(
   "blocked_customers",
   {

@@ -6,6 +6,7 @@
  */
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -26,6 +27,7 @@ import { driverAccount } from "@/server/driver";
 import { clientIp, hit, isBlocked, reset } from "@/server/rate-limit";
 import { deleteImage } from "@/server/uploads";
 import { IP_BLOCK_DAYS } from "@/server/order-guard";
+import { notifyDriverOfOrder } from "@/server/push";
 
 export type FormState = {
   ok?: boolean;
@@ -166,7 +168,10 @@ export async function chooseDelivery(_prev: FormState, form: FormData): Promise<
       updatedAt: new Date(),
     })
     .where(eq(orders.id, orderId));
+  // A notification on the driver's phone when the order is newly his (not when saved again).
+  if (driverId && driverId !== order.driverId) after(() => notifyDriverOfOrder(driverId, orderId));
   revalidatePath("/admin", "layout");
+  revalidatePath("/driver");
   refreshStore();
   return { ok: true, message };
 }

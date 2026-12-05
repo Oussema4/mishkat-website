@@ -9,12 +9,13 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { drivers, ORDER_STATUSES, orders, orderStatusHistory, type OrderStatus } from "@/db/schema";
+import { driverPushSubscriptions, drivers, ORDER_STATUSES, orders, orderStatusHistory, type OrderStatus } from "@/db/schema";
 import { DRIVER_COOKIE, driverCookieOptions, hashDriverCode, signDriverSession } from "@/lib/driver-session";
 import { parsePostponeDay } from "@/lib/postpone";
 import { changeOrderStatus } from "@/server/order-core";
 import { clientIp, hit } from "@/server/rate-limit";
 import { driverLabel, requireDriver } from "@/server/driver";
+import { pushToDriver } from "@/server/push";
 
 export type DriverLoginState = { error?: string };
 
@@ -105,4 +106,38 @@ export async function undoMark(form: FormData) {
   revalidatePath("/driver");
   revalidatePath("/admin", "layout");
   revalidatePath("/[lang]", "layout");
+}
+
+/**
+ * Saves this phone's notification subscription (Web Push) for the signed-in driver, so new orders
+ * given to him show as notifications. Only the push service's address and keys are kept.
+ */
+export async function savePushSubscription(input: unknown): Promise<{ ok: boolean }> {
+  const driver = await requireDriver();
+  const sub = (input ?? {}) as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
+  const endpoint = typeof sub.endpoint === "string" ? sub.endpoint : "";
+  const p256dh = typeof sub.keys?.p256dh === "string" ? sub.keys.p256dh : "";
+  const auth = typeof sub.keys?.auth === "string" ? sub.keys.auth : "";
+  if (!/^https:\/\//.test(endpoint) || endpoint.length > 1000 || !p256dh || p256dh.length > 200 || !auth || auth.length > 100) return { ok: false };
+  await db
+    .insert(driverPushSubscriptions)
+    .values({ driverId: driver.id, endpoint, p256dh, auth })
+    .onConflictDoUpdate({ target: driverPushSubscriptions.endpoint, set: { driverId: driver.id, p256dh, auth } });
+  return { ok: true };
+}
+
+/** Forgets this phone's subscription (notifications turned off in the app). */
+export async function removePushSubscription(endpoint: unknown): Promise<void> {
+  const driver = await requireDriver();
+  if (typeof endpoint !== "string") return;
+  await db.delete(driverPushSubscriptions).where(and(eq(driverPushSubscriptions.driverId, driver.id), eq(driverPushSubscriptions.endpoint, endpoint)));
+}
+
+/** A test notification to the driver's own phones, from the button next to "notifications on". */
+export async function testPush(): Promise<{ sent: number }> {
+  const driver = await requireDriver();
+  const { allowed } = await hit(db, { key: `driver-push-test:${driver.id}`, max: 10, windowMs: 60 * 60 * 1000 });
+  if (!allowed) return { sent: 0 };
+  const sent = await pushToDriver(driver.id, { title: "تجربة التنبيهات", body: "التنبيهات خدّامة: كي يتزادلك طلب يجيك إشعار كيما هذا.", url: "/driver", tag: "test" });
+  return { sent };
 }

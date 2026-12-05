@@ -8,6 +8,8 @@ import { doneDriverOrders, driverAccount, openDriverOrders } from "@/server/driv
 import { driverLogout } from "./actions";
 import { DriverList, type RecentOrder } from "./driver-list";
 import type { DriverOrder } from "./order-card";
+import { NotifyToggle } from "./notify-toggle";
+import { pushPublicKey } from "@/server/push";
 
 /** The day buttons, everything first (the default); numeric keys would otherwise come first. */
 const DAY_BUTTONS: Period[] = ["all", "today", "yesterday", "7", "30", "month", "90"];
@@ -39,6 +41,7 @@ export async function DriverScreen({
   const period: Period | null = custom ? null : typeof params.p === "string" && params.p in PERIODS ? (params.p as Period) : "all";
   const range = custom ?? periodRange(period ?? "all");
   const today = tunisDay(new Date());
+  const pushKey = pushPublicKey();
   const [open, recent, account] = await Promise.all([
     openDriverOrders(driver.id, range),
     doneDriverOrders(driver.id, driver.name, range),
@@ -95,6 +98,9 @@ export async function DriverScreen({
           حدّث
         </a>
       </header>
+
+      {/* Order notifications on his phone (not in the dashboard's preview). */}
+      {!preview && pushKey ? <NotifyToggle publicKey={pushKey} /> : null}
 
       <section aria-label="الحساب" className="mt-4 grid grid-cols-2 gap-2 text-sm">
         <p className="rounded-[var(--radius-md)] bg-paper p-3">
