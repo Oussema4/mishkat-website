@@ -249,7 +249,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               حالة الطلب
             </h2>
             <StatusForm orderId={order.id} current={order.status} postponedUntil={order.postponedUntil} dayBounds={postponeBounds()} />
-            {/* Confirmed and about to leave: the label for the parcel (10 × 15 cm thermal printer). */}
+            {/* Confirmed and about to leave: the delivery note for the parcel (10 × 15 cm thermal printer). */}
             {order.status === "confirmed" || order.status === "preparing" ? (
               <a
                 href={`/admin/print/${order.id}`}
@@ -258,7 +258,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
                 className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-ink px-5 font-bold text-paper hover:bg-ink/85"
               >
                 <Printer aria-hidden className="size-5" />
-                طباعة الفاتورة
+                طباعة بون ليفريزون
               </a>
             ) : null}
           </section>

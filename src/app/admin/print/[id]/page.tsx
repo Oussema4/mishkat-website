@@ -11,10 +11,10 @@ import { requireAdmin } from "@/server/auth";
 import { getSettings } from "@/server/settings";
 import { PrintBar } from "./print-bar";
 
-export const metadata = { title: "طباعة" };
+export const metadata = { title: "بون ليفريزون" };
 
 /**
- * The order on a 10 × 15 cm thermal label (the usual size of shipping-label printers): who it goes
+ * The order's delivery note (bon de livraison, not an invoice) on a 10 × 15 cm thermal label (the usual size of shipping-label printers): who it goes
  * to, what is in it, and the amount to collect, big. Pure black on white (thermal printers have no
  * grey) and thick strokes so it stays sharp at 203 dpi. Opens the print dialog by itself.
  */
@@ -61,7 +61,7 @@ export default async function PrintOrderPage({ params }: { params: Promise<{ id:
             <p className="mt-[1.2mm] text-[8.5pt] font-semibold">ألعاب تعليمية إسلامية</p>
           </div>
           <div className="text-end" dir="ltr">
-            <p className="text-[8pt] font-bold tracking-[0.18em]">FACTURE</p>
+            <p className="text-[7.5pt] font-bold tracking-[0.12em]">BON DE LIVRAISON</p>
             <p className="text-[13pt] leading-tight font-bold tabular">{order.reference}</p>
             <p className="text-[9pt] font-semibold tabular">{`${d}/${m}/${y}`}</p>
           </div>
