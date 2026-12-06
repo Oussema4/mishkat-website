@@ -28,6 +28,7 @@ import { clientIp, hit, isBlocked, reset } from "@/server/rate-limit";
 import { deleteImage } from "@/server/uploads";
 import { IP_BLOCK_DAYS } from "@/server/order-guard";
 import { notifyDriverOfOrder } from "@/server/push";
+import { markLeadConverted } from "@/server/leads";
 
 export type FormState = {
   ok?: boolean;
@@ -309,6 +310,70 @@ export async function convertLeadToOrder(_prev: FormState, form: FormData): Prom
   refreshStore();
   revalidatePath("/admin", "layout");
   redirect(`/admin/orders/${orderId}`);
+}
+
+/**
+ * An order the shop takes itself (message, phone call), typed in from "طلب جديد". Same checks on
+ * the customer's details as the store, but up to 200 of a product, an optional special price per
+ * product and the delivery fee as agreed. Stock is taken as for any order; nothing goes to Meta.
+ */
+export async function createAdminOrder(_prev: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const text = (name: string) => String(form.get(name) ?? "");
+  const key = text("key");
+  if (!/^admin-[0-9a-f-]{36}$/.test(key)) return { error: "حدّث الصفحة وعاود." };
+
+  const lines = form
+    .getAll("productId")
+    .map((id) => {
+      const productId = Number(id);
+      const raw = text(`price-${String(id)}`).trim();
+      return { productId, quantity: Number(text(`qty-${String(id)}`) || 0), price: raw ? parseTND(raw) : undefined };
+    })
+    .filter((l) => Number.isInteger(l.productId) && l.productId > 0 && l.quantity !== 0);
+  if (lines.length === 0) return { error: "اختار قدّاش من لعبة." };
+  if (lines.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 200)) return { error: "الكمية لازم تكون بين 1 و 200." };
+  if (lines.some((l) => l.price === null)) return { error: "اكتب السوم الخاص بالأرقام (مثلًا 220)، ولا خلّيه فارغ." };
+  const deliveryFee = parseTND(text("deliveryFee"));
+  if (deliveryFee === null) return { error: "اكتب سوم التوصيل بالأرقام (0 كان بلاش)." };
+
+  const { firstName, lastName } = splitFullName(text("fullName"));
+  const customer = checkoutSchema.omit({ items: true }).safeParse({
+    firstName,
+    lastName,
+    phone: text("phone"),
+    governorate: text("governorate"),
+    address: text("address"),
+    note: text("note"),
+    idempotencyKey: key,
+  });
+  if (!customer.success) return { error: customer.error.issues[0]?.message ?? "بيانات غير صالحة." };
+
+  const result = await createOrder(db, { ...customer.data, items: lines.map(({ productId, quantity }) => ({ productId, quantity })) }, deliveryFee);
+  if (!result.ok) return { error: result.message };
+  const [order] = await db.select({ id: orders.id }).from(orders).where(eq(orders.reference, result.reference)).limit(1);
+  if (!order) return { error: "صار مشكل، عاود جرّب." };
+
+  if (!result.duplicate) {
+    // The history shows who took the order, not "the site".
+    await db.update(orderStatusHistory).set({ adminName: admin.name }).where(and(eq(orderStatusHistory.orderId, order.id), eq(orderStatusHistory.toStatus, "new")));
+    // Special prices agreed with the customer replace the catalogue price of those lines.
+    const special = lines.filter((l) => typeof l.price === "number");
+    if (special.length) {
+      const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id));
+      for (const l of special) {
+        const item = items.find((i) => i.productId === l.productId);
+        if (item) await db.update(orderItems).set({ lineTotal: l.price!, unitPrice: Math.round(l.price! / item.quantity) }).where(eq(orderItems.id, item.id));
+      }
+      const subtotal = (await db.select({ lineTotal: orderItems.lineTotal }).from(orderItems).where(eq(orderItems.orderId, order.id))).reduce((n, i) => n + i.lineTotal, 0);
+      await db.update(orders).set({ subtotal, total: subtotal + deliveryFee, updatedAt: new Date() }).where(eq(orders.id, order.id));
+    }
+    // Someone who had started the checkout on the site and then wrote instead: no longer "abandoned".
+    await markLeadConverted(order.id, customer.data.phone, null);
+  }
+  refreshStore();
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/orders/${order.id}`);
 }
 
 // ───────────── Delivery people ─────────────

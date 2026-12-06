@@ -1,5 +1,5 @@
 import { and, count, desc, eq, inArray, like, or, sql, type SQL } from "drizzle-orm";
-import { ChevronLeft, ChevronRight, Motorbike, Repeat2, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Motorbike, Plus, Repeat2, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BULK_FORM, BulkOrdersBar } from "@/components/admin/bulk-orders";
@@ -91,7 +91,16 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl">الطلبات</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl">الطلبات</h1>
+            <Link
+              href="/admin/orders/new"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-md)] bg-ink px-4 text-sm font-medium text-paper hover:bg-ink/85"
+            >
+              <Plus aria-hidden className="size-4" />
+              دخّل طلب
+            </Link>
+          </div>
           <p className="mt-1 text-muted">
             {countOf("new") > 0 ? (
               <>
