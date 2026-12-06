@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gt, ne } from "drizzle-orm";
-import { ArrowRight, Phone, Repeat2 } from "lucide-react";
+import { ArrowRight, Phone, Printer, Repeat2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WhatsAppIcon } from "@/components/brand/social-icons";
@@ -104,6 +104,15 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             </span>
           ) : null}
           <StatusBadge status={order.status} />
+          <a
+            href={`/admin/print/${order.id}`}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-md)] border border-ink px-3 text-sm font-medium hover:bg-ink hover:text-paper"
+          >
+            <Printer aria-hidden className="size-4" />
+            طباعة
+          </a>
         </div>
       </header>
 
@@ -240,6 +249,18 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               حالة الطلب
             </h2>
             <StatusForm orderId={order.id} current={order.status} postponedUntil={order.postponedUntil} dayBounds={postponeBounds()} />
+            {/* Confirmed and about to leave: the label for the parcel (10 × 15 cm thermal printer). */}
+            {order.status === "confirmed" || order.status === "preparing" ? (
+              <a
+                href={`/admin/print/${order.id}`}
+                target="_blank"
+                rel="noopener"
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-ink px-5 font-bold text-paper hover:bg-ink/85"
+              >
+                <Printer aria-hidden className="size-5" />
+                طباعة الفاتورة
+              </a>
+            ) : null}
           </section>
 
           <section aria-labelledby="delivery-title" className="rounded-[var(--radius-lg)] bg-paper p-6 shadow-[var(--shadow-soft)]">
