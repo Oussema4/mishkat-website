@@ -120,6 +120,7 @@ export const fr: Dictionary = {
     delivery: "Livraison dans tous les gouvernorats en {time} · {fee}",
     codNote: "Paiement à la livraison · livré en {time}",
     rulesNote: "Résumé de la fiche de règles incluse dans la boîte.",
+    howToPlayLink: "Comment on joue ?",
     rulesDeck: "Voir la présentation complète (en arabe)",
     rulesDeckTitle: "Présentation illustrée des règles du jeu Sabili",
     deliveryChip: "Livraison en {time}",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Check, Presentation, Truck, UsersRound, Wallet } from "lucide-react";
+import { Check, CirclePlay, Presentation, Truck, UsersRound, Wallet } from "lucide-react";
+import { JumpLink } from "@/components/store/jump-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductPurchase, StickyOrderBar } from "@/components/store/add-to-cart";
@@ -190,6 +191,16 @@ export default async function ProductPage({ params }: Props) {
               </li>
             ))}
           </ul>
+          {product.slug === "sabili" && product.howToPlay.length > 0 ? (
+            // Straight down to the rules deck: seeing how a round goes is what makes people want it.
+            <JumpLink
+              href="#rules-deck"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-gold/70 px-5 font-semibold text-gold-light transition-colors hover:bg-gold/10"
+            >
+              <CirclePlay aria-hidden className="size-5" strokeWidth={1.75} />
+              {t.product.howToPlayLink}
+            </JumpLink>
+          ) : null}
         </div>
 
         <div className="min-w-0 md:sticky md:top-24 md:col-start-1 md:row-span-2 md:row-start-1 md:self-start">
@@ -290,7 +301,7 @@ export default async function ProductPage({ params }: Props) {
               ) : null}
             </div>
             {product.slug === "sabili" ? (
-              <div className="mt-12 pb-6">
+              <div id="rules-deck" className="mt-12 scroll-mt-24 pb-6">
                 {/* The rules deck itself (public/rules/sabili.html); ?embed hides its "back" link and wheel paging. */}
                 <FrameWhenVisible
                   src="/rules/sabili?embed"

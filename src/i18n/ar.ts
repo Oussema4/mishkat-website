@@ -125,6 +125,7 @@ export const ar = {
     delivery: "توصيل لكل الولايات خلال {time} · {fee}",
     codNote: "الدفع نقدًا عند الاستلام · توصيل خلال {time}",
     rulesNote: "ملخّص من ورقة القواعد الموجودة داخل اللعبة.",
+    howToPlayLink: "كيف تلعب اللعبة؟",
     rulesDeck: "افتح العرض كاملًا",
     rulesDeckTitle: "عرض مصوّر لقواعد لعبة سبيلي",
     deliveryChip: "توصيل في {time}",

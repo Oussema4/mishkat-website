@@ -144,9 +144,16 @@ export default async function HomePage({ params }: LangParams) {
                     <div className="mt-6">
                       <Price price={p.price} compareAt={p.compareAtPrice} tone="dark" size="lg" locale={locale} />
                     </div>
-                    <ButtonLink href={href(`/products/${p.slug}`)} variant="gold" size="lg" className="mt-7 rounded-full px-8">
-                      {fill(t.home.productCta, { name: p.name })}
-                    </ButtonLink>
+                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                      <ButtonLink href={href(`/products/${p.slug}`)} variant="gold" size="lg" className="rounded-full px-8">
+                        {fill(t.home.productCta, { name: p.name })}
+                      </ButtonLink>
+                      {p.slug === "sabili" ? (
+                        <ButtonLink href={`${href(`/products/${p.slug}`)}#rules-deck`} variant="ghost" size="lg" className="rounded-full px-6 hover:bg-paper/10">
+                          {t.product.howToPlayLink}
+                        </ButtonLink>
+                      ) : null}
+                    </div>
                   </Reveal>
                   {cover ? (
                     <Link
