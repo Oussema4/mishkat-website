@@ -12,6 +12,7 @@ export const metadata = { title: "الإحصائيات" };
 
 const card = "rounded-[var(--radius-lg)] bg-paper p-6 shadow-[var(--shadow-soft)]";
 const percent = (v: number | null) => (v === null ? "—" : `${String(v).replace(".", ",")}%`);
+const sumOf = <T,>(list: T[], pick: (x: T) => number) => list.reduce((n, x) => n + pick(x), 0);
 const boxesLabel = (n: number) => (n === 1 ? "لعبة وحدة" : n === 2 ? "لعبتين" : n >= 4 ? "4 ألعاب ولا أكثر" : `${n} ألعاب`);
 
 function Kpi({ label, value, note, strong }: { label: string; value: string; note?: string; strong?: boolean }) {
@@ -156,7 +157,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/admin/stat
         <Kpi label="الطلبات" value={String(s.orders)} note={`${s.liveOrders} شغّالة · ${s.cancelledOrders} ملغاة · ${s.waiting} تستنّى التأكيد · ${s.postponed} مؤجّلة`} />
         <Kpi label="الألعاب المطلوبة" value={String(s.boxes)} note={`المعدّل ${String(s.averageBoxes).replace(".", ",")} لعبة في الطلب`} />
         <Kpi label="قيمة الطلبات" value={formatTND(s.value)} note={`من غير التوصيل · معدّل الطلب ${formatTND(s.averageOrder)}`} />
-        <Kpi label="فلوس الطلبات المسلّمة" value={formatTND(s.deliveredValue)} note={`${s.deliveredOrders} طلب تسلّم · ${formatTND(s.inProgressValue)} في الطريق`} strong />
+        <Kpi label="فلوس الطلبات المسلّمة" value={formatTND(s.deliveredValue)} note={`${s.deliveredOrders} طلب تسلّم (${s.deliveredBoxes} لعبة) · ${formatTND(s.inProgressValue)} في الطريق`} strong />
       </section>
 
       <section aria-label="النسب" className="grid gap-4 sm:grid-cols-3">
@@ -244,16 +245,17 @@ export default async function StatsPage({ searchParams }: PageProps<"/admin/stat
           <h2 id="delivery-title" className="font-sans text-lg font-bold">
             التوصيل: شكون وصّل وقدّاش
           </h2>
-          <p className="mt-1 text-sm text-muted">الطلبات المؤكّدة واللي في الطريق والمسلّمة. «فلوس المسلّمة» هي سوم الألعاب اللي لازم توصلك من عند الموزّع، من غير التوصيل.</p>
+          <p className="mt-1 text-sm text-muted">الطلبات المؤكّدة واللي في الطريق والمسلّمة. «ألعاب تباعت» هو عدد الباكوات اللي وصلت للحريف. «فلوس المسلّمة» هي سوم الألعاب اللي لازم توصلك من عند الموزّع، من غير التوصيل.</p>
           {delivery.length === 0 ? (
             <p className="mt-3 text-muted">ما فماش طلبات مؤكّدة في الفترة هاذي.</p>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[28rem] text-sm">
+              <table className="w-full min-w-[34rem] text-sm">
                 <thead className="text-muted">
                   <tr>
                     <th scope="col" className="py-2 text-start font-medium">مع</th>
                     <th scope="col" className="py-2 text-end font-medium">تسلّمت</th>
+                    <th scope="col" className="py-2 text-end font-medium">ألعاب تباعت</th>
                     <th scope="col" className="py-2 text-end font-medium">فلوس المسلّمة</th>
                     <th scope="col" className="py-2 text-end font-medium">في الطريق</th>
                   </tr>
@@ -263,13 +265,30 @@ export default async function StatsPage({ searchParams }: PageProps<"/admin/stat
                     <tr key={g.key} className="border-t border-line">
                       <td className="py-2 font-semibold">{g.label}</td>
                       <td className="py-2 text-end tabular">{g.delivered}</td>
+                      <td className="py-2 text-end font-semibold tabular">{g.deliveredBoxes}</td>
                       <td className="py-2 text-end tabular">{formatTND(g.deliveredValue)}</td>
                       <td className="py-2 text-end tabular">
-                        {g.open} <span className="text-muted">({formatTND(g.openValue)})</span>
+                        {g.open} <span className="text-muted">({g.openBoxes} لعبة · {formatTND(g.openValue)})</span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
+                {delivery.length > 1 ? (
+                  <tfoot>
+                    <tr className="border-t-2 border-ink font-bold">
+                      <th scope="row" className="py-2 text-start">المجموع</th>
+                      <td className="py-2 text-end tabular">{sumOf(delivery, (g) => g.delivered)}</td>
+                      <td className="py-2 text-end tabular">{sumOf(delivery, (g) => g.deliveredBoxes)}</td>
+                      <td className="py-2 text-end tabular">{formatTND(sumOf(delivery, (g) => g.deliveredValue))}</td>
+                      <td className="py-2 text-end tabular">
+                        {sumOf(delivery, (g) => g.open)}{" "}
+                        <span className="font-normal text-muted">
+                          ({sumOf(delivery, (g) => g.openBoxes)} لعبة · {formatTND(sumOf(delivery, (g) => g.openValue))})
+                        </span>
+                      </td>
+                    </tr>
+                  </tfoot>
+                ) : null}
               </table>
             </div>
           )}

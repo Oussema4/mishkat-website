@@ -31,6 +31,7 @@ describe("dashboard statistics", () => {
     // Box prices only, without the 8 DT delivery.
     expect(s.value).toBe(59_000 * 3 + 100_000);
     expect(s.deliveredValue).toBe(59_000 + 100_000);
+    expect(s.deliveredBoxes).toBe(3);
     expect(s.inProgressOrders).toBe(1);
     expect(s.waiting).toBe(1);
   });
@@ -51,7 +52,8 @@ describe("dashboard statistics", () => {
     ]);
     expect(groups.find((g) => g.key === "driver:1")).toMatchObject({ label: "عزيز", delivered: 1, deliveredValue: 59_000 });
     expect(groups.find((g) => g.key === "driver:2")).toMatchObject({ label: "حمزة", open: 1 });
-    expect(groups.find((g) => g.key === "maystro")?.delivered).toBe(1);
+    expect(groups.find((g) => g.key === "maystro")).toMatchObject({ delivered: 1, deliveredBoxes: 2 });
+    expect(groups.find((g) => g.key === "driver:2")?.openBoxes).toBe(1);
   });
 
   it("starts periods on Tunisian days and estimates stock", () => {

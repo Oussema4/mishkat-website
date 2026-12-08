@@ -119,6 +119,7 @@ export function computeStats(list: StatOrder[]) {
     averageBoxes: live.length ? Math.round((sum(live, (o) => o.boxes) / live.length) * 100) / 100 : 0,
     deliveredValue: sum(delivered, (o) => o.subtotal),
     deliveredOrders: delivered.length,
+    deliveredBoxes: sum(delivered, (o) => o.boxes),
     inProgressValue: sum(inProgress, (o) => o.subtotal),
     inProgressOrders: inProgress.length,
     waiting: byStatus("new").length,
@@ -142,14 +143,16 @@ export function computeStats(list: StatOrder[]) {
 
 /** Who delivers: Maystro, each of the shop's delivery people, someone else, or not chosen yet. */
 export function deliveryBreakdown(list: StatOrder[], drivers: { id: number; name: string }[]) {
-  const groups = new Map<string, { label: string; delivered: number; deliveredValue: number; open: number; openValue: number }>();
+  const groups = new Map<string, { label: string; delivered: number; deliveredBoxes: number; deliveredValue: number; open: number; openBoxes: number; openValue: number }>();
   const add = (key: string, label: string, o: StatOrder) => {
-    const g = groups.get(key) ?? { label, delivered: 0, deliveredValue: 0, open: 0, openValue: 0 };
+    const g = groups.get(key) ?? { label, delivered: 0, deliveredBoxes: 0, deliveredValue: 0, open: 0, openBoxes: 0, openValue: 0 };
     if (o.status === "delivered") {
       g.delivered += 1;
+      g.deliveredBoxes += o.boxes;
       g.deliveredValue += o.subtotal;
     } else {
       g.open += 1;
+      g.openBoxes += o.boxes;
       g.openValue += o.subtotal;
     }
     groups.set(key, g);
