@@ -148,12 +148,15 @@ function OfferPicker({ product, value, onChange, whatsapp }: { product: CartProd
               <span className="text-sm text-paper/80">{t.boxes(c.quantity)}</span>
               <span className="whitespace-nowrap text-lg font-bold tabular">{formatTND(c.total, locale)}</span>
               {saved > 0 ? (
-                <span className="text-xs font-semibold text-gold tabular">
-                  <span className="sr-only">
-                    {t.product.insteadOf} {formatTND(c.regular, locale)} ·{" "}
+                <>
+                  <span className="whitespace-nowrap text-xs text-paper/60 tabular">
+                    <span className="sr-only">{t.product.insteadOf} </span>
+                    <s className="decoration-[#e5484d] decoration-2">{formatTND(c.regular, locale)}</s>
                   </span>
-                  {fill(t.product.offerSave, { amount: formatTND(saved, locale) })}
-                </span>
+                  <span className="text-xs font-semibold text-gold tabular">
+                    {fill(t.product.offerSave, { amount: formatTND(saved, locale) })}
+                  </span>
+                </>
               ) : null}
             </label>
           );
@@ -206,7 +209,10 @@ function OfferChips({ product, value, onChange }: { product: CartProduct; value:
               <span className="text-xs text-paper/80">{t.boxes(c.quantity)}</span>
               <span className="whitespace-nowrap font-bold tabular">{formatTND(c.total, locale)}</span>
               {saved > 0 ? (
-                <span className="text-[0.7rem] font-semibold text-gold tabular">{fill(t.product.offerSave, { amount: formatTND(saved, locale) })}</span>
+                <span className="whitespace-nowrap text-[0.7rem] text-paper/60 tabular">
+                  <span className="sr-only">{t.product.insteadOf} </span>
+                  <s className="decoration-[#e5484d] decoration-2">{formatTND(c.regular, locale)}</s>
+                </span>
               ) : null}
             </label>
           );
