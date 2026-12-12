@@ -17,6 +17,7 @@ import { bundleTotal } from "@/lib/pricing";
 import { MAX_QTY_PER_ITEM } from "@/lib/validation";
 import { cn } from "@/lib/site";
 import { whatsappLink } from "@/lib/tunisia";
+import { OldPrice } from "@/components/ui/old-price";
 import { WhatsAppIcon } from "@/components/brand/social-icons";
 
 export type CartProduct = {
@@ -146,13 +147,12 @@ function OfferPicker({ product, value, onChange, whatsapp }: { product: CartProd
                 className="sr-only"
               />
               <span className="text-sm text-paper/80">{t.boxes(c.quantity)}</span>
-              <span className="whitespace-nowrap text-lg font-bold tabular">{formatTND(c.total, locale)}</span>
+              <span className="whitespace-nowrap text-xl font-extrabold tabular">{formatTND(c.total, locale)}</span>
               {saved > 0 ? (
                 <>
-                  <span className="whitespace-nowrap text-xs text-paper/60 tabular">
-                    <span className="sr-only">{t.product.insteadOf} </span>
-                    <s className="decoration-[#e5484d] decoration-2">{formatTND(c.regular, locale)}</s>
-                  </span>
+                  <OldPrice label={t.product.insteadOf} className="text-sm text-paper/85">
+                    {formatTND(c.regular, locale)}
+                  </OldPrice>
                   <span className="text-xs font-semibold text-gold tabular">
                     {fill(t.product.offerSave, { amount: formatTND(saved, locale) })}
                   </span>
@@ -207,12 +207,11 @@ function OfferChips({ product, value, onChange }: { product: CartProduct; value:
                 className="sr-only"
               />
               <span className="text-xs text-paper/80">{t.boxes(c.quantity)}</span>
-              <span className="whitespace-nowrap font-bold tabular">{formatTND(c.total, locale)}</span>
+              <span className="whitespace-nowrap text-lg font-extrabold tabular">{formatTND(c.total, locale)}</span>
               {saved > 0 ? (
-                <span className="whitespace-nowrap text-[0.7rem] text-paper/60 tabular">
-                  <span className="sr-only">{t.product.insteadOf} </span>
-                  <s className="decoration-[#e5484d] decoration-2">{formatTND(c.regular, locale)}</s>
-                </span>
+                <OldPrice label={t.product.insteadOf} className="text-xs text-paper/85">
+                  {formatTND(c.regular, locale)}
+                </OldPrice>
               ) : null}
             </label>
           );

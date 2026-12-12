@@ -3,6 +3,7 @@ import { getDictionary, type Locale } from "@/i18n/config";
 import { formatTND } from "@/lib/money";
 import { discountPercent } from "@/lib/pricing";
 import { cn } from "@/lib/site";
+import { OldPrice } from "./old-price";
 
 export function Price({
   price,
@@ -23,13 +24,15 @@ export function Price({
   const pct = discountPercent(price, compareAt);
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular">
-      <span className={cn("font-bold", size === "lg" ? "text-3xl" : "text-xl")}>{formatTND(price, locale)}</span>
+      <span className={cn("font-bold", size === "lg" ? "text-4xl" : "text-xl")}>{formatTND(price, locale)}</span>
       {pct !== null && compareAt ? (
         <>
-          <span className={cn("line-through", tone === "dark" ? "text-paper/65" : "text-muted", size === "lg" ? "text-lg" : "text-base")}>
-            <span className="sr-only">{t.product.insteadOf}</span>
+          <OldPrice
+            label={t.product.insteadOf}
+            className={cn(tone === "dark" ? "text-paper/85" : "text-ink/70 night:text-paper/80", size === "lg" ? "text-xl" : "text-base")}
+          >
             {formatTND(compareAt, locale)}
-          </span>
+          </OldPrice>
           {showSave ? (
             <span
               className={cn(
