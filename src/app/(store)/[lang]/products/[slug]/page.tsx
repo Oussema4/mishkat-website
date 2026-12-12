@@ -82,6 +82,7 @@ export default async function ProductPage({ params }: Props) {
     stock: product.stock,
     image: product.images[0]?.url ?? "",
     bundles: product.bundles,
+    compareAt: product.compareAtPrice,
   };
 
   const jsonLd = {

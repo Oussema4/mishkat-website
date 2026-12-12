@@ -78,6 +78,7 @@ export function ProductCard({ product, priority = false, locale }: { product: Pr
               stock: product.stock,
               image: image?.url ?? "",
               bundles: product.bundles,
+              compareAt: product.compareAtPrice,
             }}
           />
         </div>

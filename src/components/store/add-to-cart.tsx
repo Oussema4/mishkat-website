@@ -27,6 +27,8 @@ export type CartProduct = {
   stock: number;
   image: string;
   bundles: Bundle[];
+  /** The struck-through price of one box, when the product is on sale. */
+  compareAt?: number | null;
 };
 
 function toLine(p: CartProduct) {
@@ -94,7 +96,9 @@ export function QuantityStepper({
 function offerChoices(p: CartProduct) {
   if (p.bundles.length === 0) return [];
   const quantities = [...new Set([1, ...p.bundles.map((b) => b.quantity)])].sort((a, b) => a - b);
-  return quantities.map((quantity) => ({ quantity, total: bundleTotal(p.price, quantity, p.bundles), regular: p.price * quantity }));
+  // On sale, the saving is counted from the struck-through price (59 × 3 = 177 for 3 at 120).
+  const unit = p.compareAt && p.compareAt > p.price ? p.compareAt : p.price;
+  return quantities.map((quantity) => ({ quantity, total: bundleTotal(p.price, quantity, p.bundles), regular: unit * quantity }));
 }
 
 /** The chosen quantity is shared by the purchase block and the phone's sticky order bar. */
