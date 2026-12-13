@@ -107,7 +107,20 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/admin/
           {leads.map((l) => {
             const typing = now - l.updatedAt.getTime() < ABANDONED_AFTER_MS;
             const name = `${l.firstName} ${l.lastName}`.trim() || "بلا اسم";
-            const wa = `السلام عليكم${l.firstName ? ` ${l.firstName}` : ""}، معاك مشكاة. شفنا اللي بديت طلب ${l.items[0]?.name ?? "سبيلي"} في موقعنا وما كمّلتوش. نجمو نعاونوك؟`;
+            // The sale message the shop sends to unfinished checkouts. Its prices are written out: update them when the sale ends.
+            const wa = [
+              `السلام عليكم${l.firstName ? ` ${l.firstName}` : ""} 👋`,
+              "معاك مشكاة، أصحاب لعبة سبيلي.",
+              "لاحظنا اللي بديت طلب على السيت وما كمّلتوش. مازلت تحب تاخذها؟",
+              "",
+              "عندنا خبر باهي: سبيلي توّا في تخفيض 🎉",
+              "• لعبة وحدة: 48 د.ت عوض 59",
+              "• زوز ألعاب: 90 د.ت عوض 118",
+              "• 3 ألعاب: 120 د.ت عوض 177",
+              "",
+              "التوصيل 8 د.ت لكل الولايات، وتخلّص كي توصلك.",
+              "ابعثلنا هنا كمّ من لعبة تحب ونكمّلولك الطلب",
+            ].join("\n");
             return (
               <li key={l.id} className={card}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
