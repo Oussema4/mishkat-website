@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BULK_FORM, BulkOrdersBar } from "@/components/admin/bulk-orders";
 import { CopyButton } from "@/components/admin/copy-button";
-import { StatusBadge } from "@/components/admin/status-badge";
+import { STATUS_STYLES, StatusBadge } from "@/components/admin/status-badge";
 import { db } from "@/db";
 import { drivers, ORDER_STATUSES, orders, products, type Order, type OrderStatus } from "@/db/schema";
 import { ar } from "@/i18n/ar";
@@ -146,7 +146,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
       <nav aria-label="تصفية حسب الحالة" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
         <StatusTab href={href({ status: null })} active={!status} label="الكل" n={allCount} />
         {ORDER_STATUSES.map((s) => (
-          <StatusTab key={s} href={href({ status: s })} active={status === s} label={ar.status[s]} n={countOf(s)} />
+          <StatusTab key={s} href={href({ status: s })} active={status === s} label={ar.status[s]} n={countOf(s)} tone={STATUS_STYLES[s]} />
         ))}
       </nav>
 
@@ -338,18 +338,23 @@ function newOrdersPhrase(n: number) {
   return `${n} طلبًا جديدًا`;
 }
 
-function StatusTab({ href, active, label, n }: { href: string; active: boolean; label: string; n: number }) {
+/** A status tab wears its status colour (`tone`, as on the badges); the one picked gets a dark ring. "الكل" has none. */
+function StatusTab({ href, active, label, n, tone }: { href: string; active: boolean; label: string; n: number; tone?: string }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors",
-        active ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-line/60",
+        "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[filter,box-shadow]",
+        tone
+          ? cn(tone, "hover:brightness-95", active && "font-bold ring-2 ring-ink ring-offset-2 ring-offset-mist")
+          : active
+            ? "bg-ink text-paper"
+            : "bg-paper text-ink hover:bg-line/60",
       )}
     >
       {label}
-      <span className={cn("rounded-full px-1.5 text-xs tabular", active ? "bg-paper/20" : "bg-mist")}>{n}</span>
+      <span className={cn("rounded-full px-1.5 text-xs tabular", tone ? "bg-paper/55" : active ? "bg-paper/20" : "bg-mist")}>{n}</span>
     </Link>
   );
 }
