@@ -1,5 +1,5 @@
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
-import { Phone } from "lucide-react";
+import { and, desc, eq, gte, isNull, like, or, sql } from "drizzle-orm";
+import { Phone, Search, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/brand/social-icons";
 import { CopyButton } from "@/components/admin/copy-button";
 import { db } from "@/db";
@@ -30,6 +30,7 @@ function ago(d: Date, now: number) {
 /**
  * Customers who typed their phone number in the order form but didn't press "confirm order":
  * call them back. A checkout shows as abandoned 15 minutes after its last change with no order.
+ * The search (`q`, a name or a phone number) looks through the open tab with no 30-day limit.
  */
 export default async function AbandonedPage({ searchParams }: PageProps<"/admin/abandoned">) {
   await requireAdmin();
@@ -37,12 +38,22 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/admin/
   const showHandled = params.show === "handled";
   const now = Date.now();
   const week = new Date(now - 7 * 86_400_000);
+  const q = typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
+  const digits = q.replace(/\D/g, "");
+  // A name in any order of first and last name; a phone by its last 8 digits (so "+216 22…" finds it too).
+  const search = q
+    ? or(
+        like(sql`${checkoutLeads.firstName} || ' ' || ${checkoutLeads.lastName}`, `%${q}%`),
+        like(sql`${checkoutLeads.lastName} || ' ' || ${checkoutLeads.firstName}`, `%${q}%`),
+        digits.length >= 3 ? like(checkoutLeads.phone, `%${digits.slice(-8)}%`) : undefined,
+      )
+    : undefined;
 
   const [leads, [summary], catalog] = await Promise.all([
     db
       .select()
       .from(checkoutLeads)
-      .where(and(isNull(checkoutLeads.orderId), eq(checkoutLeads.dismissed, showHandled), gte(checkoutLeads.createdAt, new Date(now - 30 * 86_400_000))))
+      .where(and(isNull(checkoutLeads.orderId), eq(checkoutLeads.dismissed, showHandled), search ?? gte(checkoutLeads.createdAt, new Date(now - 30 * 86_400_000))))
       .orderBy(desc(checkoutLeads.updatedAt))
       .limit(100),
     db
@@ -84,24 +95,61 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/admin/
         </div>
       </section>
 
-      <nav aria-label="العرض" className="flex gap-1">
-        {[
-          { href: "/admin/abandoned", label: "يستنّاو مكالمة", active: !showHandled },
-          { href: "/admin/abandoned?show=handled", label: "تعاملت معاهم", active: showHandled },
-        ].map((tab) => (
-          <a
-            key={tab.href}
-            href={tab.href}
-            aria-current={tab.active ? "page" : undefined}
-            className={cn("inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium", tab.active ? "bg-ink text-paper" : "bg-paper hover:bg-line/60")}
-          >
-            {tab.label}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="العرض" className="flex gap-1">
+          {[
+            {
+              href: "/admin/abandoned",
+              label: "يستنّاو مكالمة",
+              active: !showHandled,
+            },
+            {
+              href: "/admin/abandoned?show=handled",
+              label: "تعاملت معاهم",
+              active: showHandled,
+            },
+          ].map((tab) => (
+            <a
+              key={tab.href}
+              href={tab.href}
+              aria-current={tab.active ? "page" : undefined}
+              className={cn("inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium", tab.active ? "bg-ink text-paper" : "bg-paper hover:bg-line/60")}
+            >
+              {tab.label}
+            </a>
+          ))}
+        </nav>
+        <form role="search" action="/admin/abandoned" className="relative w-full sm:w-80">
+          <label htmlFor="lead-search" className="sr-only">
+            ابحث بالاسم ولا بالنومرو
+          </label>
+          <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+          <input
+            id="lead-search"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder="الاسم ولا رقم الهاتف"
+            className="h-11 w-full rounded-[var(--radius-md)] border border-line bg-paper ps-10 pe-3 outline-none focus:border-ink"
+          />
+          {showHandled ? <input type="hidden" name="show" value="handled" /> : null}
+        </form>
+      </div>
+
+      {q ? (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <span>
+            {leads.length} {leads.length === 1 ? "نتيجة" : "نتائج"} لـ «<b className="text-ink">{q}</b>»
+          </span>
+          <a href={showHandled ? "/admin/abandoned?show=handled" : "/admin/abandoned"} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-paper px-3 font-medium text-ink hover:bg-line/60">
+            <X aria-hidden className="size-4" />
+            امسح البحث
           </a>
-        ))}
-      </nav>
+        </p>
+      ) : null}
 
       {leads.length === 0 ? (
-        <p className={cn(card, "text-center text-muted")}>{showHandled ? "ما فماش." : "ما فما حتى حريف ما كمّلش في آخر 30 يوم."}</p>
+        <p className={cn(card, "text-center text-muted")}>{q ? "ما لقيت حتى حريف بالاسم ولا النومرو هذا." : showHandled ? "ما فماش." : "ما فما حتى حريف ما كمّلش في آخر 30 يوم."}</p>
       ) : (
         <ul className="space-y-3">
           {leads.map((l) => {
@@ -135,12 +183,7 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/admin/
                     <p className="text-sm text-muted">{[l.address, l.city, l.governorate].filter(Boolean).join("، ") || "الولاية ما تكتبتش"}</p>
                   </div>
                   <div className="text-end">
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium",
-                        typing ? "bg-[#fdeb9c] text-[#5c4700]" : "bg-[#f7b1b1] text-[#7a1616]",
-                      )}
-                    >
+                    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium", typing ? "bg-[#fdeb9c] text-[#5c4700]" : "bg-[#f7b1b1] text-[#7a1616]")}>
                       {typing ? "يعمّر توّا" : "ما كمّلش"}
                     </span>
                     <p className="mt-1 text-sm text-muted" title={formatDateTime(l.updatedAt)}>
@@ -169,7 +212,14 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/admin/
                   </a>
                   {showHandled ? null : (
                     <LeadToOrder
-                      lead={{ id: l.id, fullName: `${l.firstName} ${l.lastName}`.trim(), phone: l.phone, governorate: l.governorate, address: l.address, items: l.items }}
+                      lead={{
+                        id: l.id,
+                        fullName: `${l.firstName} ${l.lastName}`.trim(),
+                        phone: l.phone,
+                        governorate: l.governorate,
+                        address: l.address,
+                        items: l.items,
+                      }}
                       products={catalog}
                     />
                   )}
