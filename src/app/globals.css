@@ -352,3 +352,90 @@ dialog.review-dialog[open]::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Dashboard buttons in lit glass (`.admin-glow`, on the dashboard's layout): a pill of gold glass
+ * with a white rim, a light at the bottom and a soft gold glow around it. It takes over every dark
+ * button, link or choice (`bg-ink`) and the danger button, so new ones get it without a class.
+ * Status tabs (`.glass-tab`) keep their own colour and only get the gloss. Unlayered, so it wins
+ * over the utility classes on those elements.
+ */
+.admin-glow :is(button, a, label).bg-ink {
+  color: var(--color-ink);
+  border-color: transparent;
+  border-radius: 9999px;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 60%),
+    radial-gradient(70% 80% at 50% 118%, rgb(255 247 220 / 0.95), rgb(255 247 220 / 0) 62%),
+    radial-gradient(60% 115% at 50% 45%, #efb534 0%, #e0a73d 45%, #f4d996 100%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.95),
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.55),
+    inset 0 -3px 8px rgb(255 255 255 / 0.45),
+    0 0 0 1px rgb(138 100 22 / 0.28),
+    0 8px 20px -8px rgb(190 130 20 / 0.75),
+    0 0 26px -6px rgb(242 190 80 / 0.85);
+  transition:
+    box-shadow 0.2s ease-out,
+    filter 0.2s ease-out,
+    transform 0.15s ease-out;
+}
+.admin-glow :is(button, a, label).bg-ink:hover:not(:disabled) {
+  filter: brightness(1.05) saturate(1.1);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.95),
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.6),
+    inset 0 -3px 8px rgb(255 255 255 / 0.5),
+    0 0 0 1px rgb(138 100 22 / 0.3),
+    0 10px 24px -8px rgb(190 130 20 / 0.85),
+    0 0 36px -4px rgb(242 190 80 / 0.95);
+}
+.admin-glow :is(button, a, label).bg-ink:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.admin-glow :is(button, a, label).bg-ink:disabled {
+  filter: saturate(0.4);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(138 100 22 / 0.2);
+}
+
+.admin-glow :is(button, a).bg-danger {
+  color: #fff;
+  border-radius: 9999px;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%),
+    radial-gradient(70% 80% at 50% 118%, rgb(255 210 200 / 0.8), rgb(255 210 200 / 0) 62%),
+    radial-gradient(60% 115% at 50% 45%, #d63a2c 0%, #c22d20 50%, #e57a6e 100%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.8),
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.35),
+    0 0 0 1px rgb(120 20 12 / 0.3),
+    0 8px 20px -8px rgb(180 35 24 / 0.7),
+    0 0 24px -6px rgb(230 90 75 / 0.7);
+}
+
+.glass-tab {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0) 55%),
+    radial-gradient(60% 80% at 50% 125%, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 70%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 4px 14px -6px color-mix(in srgb, currentColor 45%, transparent);
+}
+.glass-tab:hover {
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 6px 20px -6px color-mix(in srgb, currentColor 60%, transparent);
+}
+/* The picked tab: the dark ring, drawn here because the gloss above replaces the ring's shadow. */
+.glass-tab[aria-current="page"] {
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 0 0 2px var(--color-mist),
+    0 0 0 4px var(--color-ink),
+    0 8px 22px -6px color-mix(in srgb, currentColor 55%, transparent);
+}

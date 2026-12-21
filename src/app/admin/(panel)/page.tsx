@@ -345,9 +345,9 @@ function StatusTab({ href, active, label, n, tone }: { href: string; active: boo
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[filter,box-shadow]",
+        "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[box-shadow]",
         tone
-          ? cn(tone, "hover:brightness-95", active && "font-bold ring-2 ring-ink ring-offset-2 ring-offset-mist")
+          ? cn(tone, "glass-tab", active && "font-bold")
           : active
             ? "bg-ink text-paper"
             : "bg-paper text-ink hover:bg-line/60",
