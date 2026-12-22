@@ -143,13 +143,15 @@ export function computeStats(list: StatOrder[]) {
 
 /** Who delivers: Maystro, each of the shop's delivery people, someone else, or not chosen yet. */
 export function deliveryBreakdown(list: StatOrder[], drivers: { id: number; name: string }[]) {
-  const groups = new Map<string, { label: string; delivered: number; deliveredBoxes: number; deliveredValue: number; open: number; openBoxes: number; openValue: number }>();
+  const groups = new Map<string, { label: string; delivered: number; deliveredBoxes: number; deliveredValue: number; deliveredFees: number; open: number; openBoxes: number; openValue: number }>();
   const add = (key: string, label: string, o: StatOrder) => {
-    const g = groups.get(key) ?? { label, delivered: 0, deliveredBoxes: 0, deliveredValue: 0, open: 0, openBoxes: 0, openValue: 0 };
+    const g = groups.get(key) ?? { label, delivered: 0, deliveredBoxes: 0, deliveredValue: 0, deliveredFees: 0, open: 0, openBoxes: 0, openValue: 0 };
     if (o.status === "delivered") {
       g.delivered += 1;
       g.deliveredBoxes += o.boxes;
       g.deliveredValue += o.subtotal;
+      // Kept apart from the games' money: the courier keeps it.
+      g.deliveredFees += o.deliveryFee;
     } else {
       g.open += 1;
       g.openBoxes += o.boxes;

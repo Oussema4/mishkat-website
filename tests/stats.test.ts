@@ -50,8 +50,8 @@ describe("dashboard statistics", () => {
       { id: 1, name: "عزيز" },
       { id: 2, name: "حمزة" },
     ]);
-    expect(groups.find((g) => g.key === "driver:1")).toMatchObject({ label: "عزيز", delivered: 1, deliveredValue: 59_000 });
-    expect(groups.find((g) => g.key === "driver:2")).toMatchObject({ label: "حمزة", open: 1 });
+    expect(groups.find((g) => g.key === "driver:1")).toMatchObject({ label: "عزيز", delivered: 1, deliveredValue: 59_000, deliveredFees: 8_000 });
+    expect(groups.find((g) => g.key === "driver:2")).toMatchObject({ label: "حمزة", open: 1, deliveredFees: 0 });
     expect(groups.find((g) => g.key === "maystro")).toMatchObject({ delivered: 1, deliveredBoxes: 2 });
     expect(groups.find((g) => g.key === "driver:2")?.openBoxes).toBe(1);
   });

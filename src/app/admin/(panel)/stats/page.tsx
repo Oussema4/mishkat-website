@@ -245,18 +245,19 @@ export default async function StatsPage({ searchParams }: PageProps<"/admin/stat
           <h2 id="delivery-title" className="font-sans text-lg font-bold">
             التوصيل: شكون وصّل وقدّاش
           </h2>
-          <p className="mt-1 text-sm text-muted">الطلبات المؤكّدة واللي في الطريق والمسلّمة. «ألعاب تباعت» هو عدد الباكوات اللي وصلت للحريف. «فلوس المسلّمة» هي سوم الألعاب اللي لازم توصلك من عند الموزّع، من غير التوصيل.</p>
+          <p className="mt-1 text-sm text-muted">الطلبات المؤكّدة واللي في الطريق والمسلّمة. «ألعاب تباعت» هو عدد الباكوات اللي وصلت للحريف. «فلوس المسلّمة» هي سوم الألعاب اللي لازم توصلك من عند الموزّع، من غير التوصيل. «حق التوصيل» هو اللي خلّصو الحريف على التوصيل، وحدو.</p>
           {delivery.length === 0 ? (
             <p className="mt-3 text-muted">ما فماش طلبات مؤكّدة في الفترة هاذي.</p>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[34rem] text-sm">
+              <table className="w-full min-w-[40rem] text-sm">
                 <thead className="text-muted">
                   <tr>
                     <th scope="col" className="py-2 text-start font-medium">مع</th>
                     <th scope="col" className="py-2 text-end font-medium">تسلّمت</th>
                     <th scope="col" className="py-2 text-end font-medium">ألعاب تباعت</th>
                     <th scope="col" className="py-2 text-end font-medium">فلوس المسلّمة</th>
+                    <th scope="col" className="py-2 text-end font-medium">حق التوصيل</th>
                     <th scope="col" className="py-2 text-end font-medium">في الطريق</th>
                   </tr>
                 </thead>
@@ -267,6 +268,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/admin/stat
                       <td className="py-2 text-end tabular">{g.delivered}</td>
                       <td className="py-2 text-end font-semibold tabular">{g.deliveredBoxes}</td>
                       <td className="py-2 text-end tabular">{formatTND(g.deliveredValue)}</td>
+                      <td className="py-2 text-end tabular text-muted">{formatTND(g.deliveredFees)}</td>
                       <td className="py-2 text-end tabular">
                         {g.open} <span className="text-muted">({g.openBoxes} لعبة · {formatTND(g.openValue)})</span>
                       </td>
@@ -280,6 +282,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/admin/stat
                       <td className="py-2 text-end tabular">{sumOf(delivery, (g) => g.delivered)}</td>
                       <td className="py-2 text-end tabular">{sumOf(delivery, (g) => g.deliveredBoxes)}</td>
                       <td className="py-2 text-end tabular">{formatTND(sumOf(delivery, (g) => g.deliveredValue))}</td>
+                      <td className="py-2 text-end tabular text-muted">{formatTND(sumOf(delivery, (g) => g.deliveredFees))}</td>
                       <td className="py-2 text-end tabular">
                         {sumOf(delivery, (g) => g.open)}{" "}
                         <span className="font-normal text-muted">
