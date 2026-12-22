@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, ne } from "drizzle-orm";
 import { ArrowRight, Phone, Printer, Repeat2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { notFound } from "next/navigation";
 import { WhatsAppIcon } from "@/components/brand/social-icons";
 import { StatusBadge } from "@/components/admin/status-badge";

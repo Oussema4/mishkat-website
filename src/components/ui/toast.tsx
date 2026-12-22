@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert, CircleCheck, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { create } from "zustand";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/site";

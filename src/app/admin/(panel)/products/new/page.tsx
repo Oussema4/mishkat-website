@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { getCategories } from "@/server/catalog";
 import { ProductForm } from "../product-form";
 import { requireAdmin } from "@/server/auth";

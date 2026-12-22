@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Printer } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { useEffect } from "react";
 
 /** Screen-only bar above the label; the print dialog opens once the logo and fonts are ready. */

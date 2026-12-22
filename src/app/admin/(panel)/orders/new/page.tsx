@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import { requireAdmin } from "@/server/auth";

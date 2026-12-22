@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Check, CirclePlay, Presentation, Truck, UsersRound, Wallet } from "lucide-react";
 import { JumpLink } from "@/components/store/jump-link";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { notFound } from "next/navigation";
 import { ProductPurchase, StickyOrderBar } from "@/components/store/add-to-cart";
 import { PixelEvent } from "@/components/store/meta-pixel";

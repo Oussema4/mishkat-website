@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu, ShoppingBag, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";

@@ -82,6 +82,13 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
         ],
       },
+      // Pictures and videos: the browser keeps them a day instead of asking again on every page (each
+      // question is a request on Vercel's monthly quota). A replaced file with the same name shows to
+      // returning visitors within a day.
+      ...(DEV ? [] : ["/images/:path*", "/videos/:path*", "/_next/image", "/icon.png"]).map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      })),
       {
         source: "/((?!rules/).*)",
         headers: [

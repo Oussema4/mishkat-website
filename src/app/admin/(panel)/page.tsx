@@ -1,7 +1,7 @@
 import { and, count, desc, eq, inArray, like, or, sql, type SQL } from "drizzle-orm";
 import { ChevronLeft, ChevronRight, Motorbike, Plus, Repeat2, Search } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { BULK_FORM, BulkOrdersBar } from "@/components/admin/bulk-orders";
 import { CopyButton } from "@/components/admin/copy-button";
 import { STATUS_STYLES, StatusBadge } from "@/components/admin/status-badge";

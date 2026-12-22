@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { ArrowRight, Eye } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { drivers } from "@/db/schema";

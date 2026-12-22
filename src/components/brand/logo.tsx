@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { fill } from "@/i18n/ar";
 import { getDictionary, type Locale } from "@/i18n/config";
 import { BRAND_IMAGES } from "@/lib/brand-images";

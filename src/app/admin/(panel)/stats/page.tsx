@@ -1,5 +1,5 @@
 import { and, asc, eq, gte, lt, ne, sql, type SQL } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { db } from "@/db";
 import { drivers, orderItems, orders, products } from "@/db/schema";

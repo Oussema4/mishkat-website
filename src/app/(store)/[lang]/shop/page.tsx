@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { ProductCard } from "@/components/store/product-card";
 import { fill } from "@/i18n/ar";
 import { pageAlternates, pageLocale, type LangParams } from "@/i18n/server";

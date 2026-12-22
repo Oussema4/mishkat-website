@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { ArrowRight, ChevronDown, Eye } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { db } from "@/db";

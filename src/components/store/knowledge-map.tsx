@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { BRAND_IMAGES } from "@/lib/brand-images";
 
 /*

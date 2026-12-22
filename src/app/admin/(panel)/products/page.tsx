@@ -1,7 +1,7 @@
 import { asc, eq, sql } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { ButtonLink } from "@/components/ui/button";
 import { StockBadge } from "@/components/ui/stock-badge";
 import { db } from "@/db";

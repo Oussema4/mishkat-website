@@ -2,7 +2,7 @@
 
 import { CircleAlert, LoaderCircle, Wallet } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { orderTicket, placeOrder, saveCheckoutLead } from "@/app/actions/store";

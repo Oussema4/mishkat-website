@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Mail, Phone } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/brand/social-icons";
 import { pageAlternates, pageLocale, type LangParams } from "@/i18n/server";
 import { formatTunisianPhone, instagramHandle, normalizeTunisianPhone, whatsappLink } from "@/lib/tunisia";

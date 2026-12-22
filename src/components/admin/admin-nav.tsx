@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartColumn, ExternalLink, Package, PhoneMissed, Settings, ShoppingCart, Truck, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/site";
 

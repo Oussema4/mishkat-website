@@ -2,7 +2,7 @@
 
 import { ShoppingBag, Trash2 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { QuantityStepper } from "@/components/store/add-to-cart";
 import { LinePrice, OfferSaving, OrderTotals } from "@/components/store/order-summary";
 import { useCartSync } from "@/components/store/use-cart-sync";

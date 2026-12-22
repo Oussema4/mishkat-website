@@ -1,5 +1,5 @@
 import { Mail, Phone } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { Logo } from "@/components/brand/logo";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/brand/social-icons";
 import { LanguageSwitcher } from "@/components/store/language-switcher";

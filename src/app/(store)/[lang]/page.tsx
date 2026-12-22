@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HandHeart, MessageCircleQuestion, TrendingUp } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/smart-link";
 import { FaqList } from "@/components/store/faq-list";
 import { KnowledgeMap } from "@/components/store/knowledge-map";
 import { ReviewPile } from "@/components/store/review-pile";
