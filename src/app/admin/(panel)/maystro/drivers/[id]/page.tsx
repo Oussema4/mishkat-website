@@ -1,5 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
-import { ArrowRight, Eye } from "lucide-react";
+import { ArrowRight, ChevronDown, Eye } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -114,29 +114,51 @@ export default async function DriverAdminPage({ params }: { params: Promise<{ id
         <LedgerForm driverId={driver.id} />
 
         {ledger.length > 0 ? (
-          <ul className="mt-6 divide-y divide-line">
-            {ledger.map((l) => (
-              <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
-                <div>
-                  <p className="font-medium">
-                    {KIND_LABEL[l.kind]}:{" "}
-                    <b className="tabular">{l.kind === "cashReceived" || l.kind === "deliverySettled" ? formatTND(l.amount) : `${l.amount} باكو`}</b>
-                  </p>
-                  <p className="text-sm text-muted">
-                    {formatDateTime(l.createdAt)}
-                    {l.adminName ? ` · ${l.adminName}` : ""}
-                    {l.note ? ` · ${l.note}` : ""}
-                  </p>
+          // Closed by default: the list only grows. The totals are the account's, over all its lines.
+          <details className="group mt-6">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--radius-md)] border border-line px-4 font-semibold hover:bg-mist [&::-webkit-details-marker]:hidden">
+              الهيستوريك
+              <ChevronDown aria-hidden className="size-5 text-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <dl className="mt-3 grid gap-x-6 gap-y-1 rounded-[var(--radius-md)] bg-mist p-3 text-sm sm:grid-cols-2">
+              {(
+                [
+                  ["مجموع «خلّصني فلوس»", formatTND(account.cashReceived)],
+                  ["مجموع «خذا حق التوصيل»", formatTND(account.deliverySettled)],
+                  ["مجموع «عطيتو باكوات»", `${account.given} باكو`],
+                  ["مجموع «رجّعلي باكوات»", `${account.returned} باكو`],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-3">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-bold tabular">{value}</dd>
                 </div>
-                <form action={deleteDriverLedger}>
-                  <input type="hidden" name="id" value={l.id} />
-                  <button type="submit" className="min-h-10 rounded-[var(--radius-md)] px-3 text-sm text-muted hover:bg-mist hover:text-danger">
-                    فسخ
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </dl>
+            <ul className="mt-2 divide-y divide-line">
+              {ledger.map((l) => (
+                <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div>
+                    <p className="font-medium">
+                      {KIND_LABEL[l.kind]}:{" "}
+                      <b className="tabular">{l.kind === "cashReceived" || l.kind === "deliverySettled" ? formatTND(l.amount) : `${l.amount} باكو`}</b>
+                    </p>
+                    <p className="text-sm text-muted">
+                      {formatDateTime(l.createdAt)}
+                      {l.adminName ? ` · ${l.adminName}` : ""}
+                      {l.note ? ` · ${l.note}` : ""}
+                    </p>
+                  </div>
+                  <form action={deleteDriverLedger}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <button type="submit" className="min-h-10 rounded-[var(--radius-md)] px-3 text-sm text-muted hover:bg-mist hover:text-danger">
+                      فسخ
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </details>
         ) : null}
       </section>
 
