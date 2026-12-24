@@ -9,6 +9,7 @@ import { pixelValue } from "@/lib/meta-pixel";
 import { FaqList } from "@/components/store/faq-list";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { ReviewWall } from "@/components/store/review-wall";
+import { SaleCountdown } from "@/components/store/sale-countdown";
 import { buttonClass } from "@/components/ui/button";
 import { FrameWhenVisible } from "@/components/ui/in-view";
 import { Price } from "@/components/ui/price";
@@ -17,6 +18,7 @@ import { fill } from "@/i18n/ar";
 import { pageAlternates, pageLocale } from "@/i18n/server";
 import { formatTND, fromMillimes } from "@/lib/money";
 import { PRODUCT_CUTOUTS } from "@/lib/product-cutouts";
+import { SALE_ENDS_AT } from "@/lib/sale";
 import { siteUrl } from "@/lib/site";
 import { getActiveProducts, getProductBySlug, getVisibleReviews } from "@/server/catalog";
 import { getSettings } from "@/server/settings";
@@ -184,6 +186,8 @@ export default async function ProductPage({ params }: Props) {
             <span className="text-sm text-muted tabular">{fill(t.product.deliveryExtra, { fee: formatTND(settings.deliveryFee, locale) })}</span>
             <StockBadge stock={product.stock} locale={locale} />
           </div>
+          {/* Only while the price is really reduced: back to the full price in the dashboard, no countdown. */}
+          {product.slug === "sabili" && product.compareAtPrice && product.compareAtPrice > product.price ? <SaleCountdown endsAt={SALE_ENDS_AT} /> : null}
           <ul className="mt-4 flex flex-wrap gap-2 text-sm">
             {badges.map(({ icon: Icon, text }) => (
               <li key={text} className="inline-flex items-center gap-1.5 rounded-full bg-mist px-3 py-1.5">
