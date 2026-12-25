@@ -9,9 +9,9 @@ export const PRODUCT_CUTOUTS: Record<string, { src: string; width: number; heigh
 };
 
 /**
- * A short muted gameplay clip shown first in a product's gallery (4:5, ~12 s, under 1 MB), with a
+ * A short muted gameplay clip shown first in a product's gallery (4:5, ~14 s, about 1 MB), with a
  * still of its first frame as the poster. Keyed by product slug.
  */
 export const PRODUCT_VIDEOS: Record<string, { src: string; poster: string; width: number; height: number }> = {
-  sabili: { src: "/videos/sabili-play.mp4", poster: "/images/products/sabili-play-poster.webp", width: 720, height: 900 },
+  sabili: { src: "/videos/sabili-play-2.mp4", poster: "/images/products/sabili-play-poster-2.webp", width: 720, height: 900 },
 };
