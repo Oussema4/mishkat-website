@@ -98,6 +98,8 @@ export const drivers = sqliteTable("drivers", {
   accessCodeHash: text("access_code_hash").unique(),
   /** Bumped when a new code is made: signs the driver out of every phone. */
   sessionVersion: integer("session_version").notNull().default(1),
+  /** The order he arranged his deliveries in, by finger (order ids, first to last; see src/lib/driver-order.ts). */
+  orderSequence: text("order_sequence", { mode: "json" }).$type<number[]>().notNull().default(sql`'[]'`),
   createdAt: timestamps.createdAt,
 });
 

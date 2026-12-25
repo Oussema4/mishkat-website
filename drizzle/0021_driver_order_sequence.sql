@@ -1,0 +1,1 @@
+ALTER TABLE `drivers` ADD `order_sequence` text DEFAULT '[]' NOT NULL;

@@ -11,10 +11,11 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { driverPushSubscriptions, drivers, ORDER_STATUSES, orders, orderStatusHistory, type OrderStatus } from "@/db/schema";
 import { DRIVER_COOKIE, driverCookieOptions, hashDriverCode, signDriverSession } from "@/lib/driver-session";
+import { MAX_SEQUENCE } from "@/lib/driver-order";
 import { parsePostponeDay } from "@/lib/postpone";
 import { changeOrderStatus } from "@/server/order-core";
 import { clientIp, hit } from "@/server/rate-limit";
-import { driverLabel, requireDriver } from "@/server/driver";
+import { driverLabel, forgetSequencePlace, requireDriver, saveDriverSequence } from "@/server/driver";
 import { pushToDriver } from "@/server/push";
 
 export type DriverLoginState = { error?: string };
@@ -65,6 +66,7 @@ export async function markOrder(_prev: MarkState, form: FormData): Promise<MarkS
       if (!result.ok) return { error: result.message };
     }
     await db.update(orders).set({ postponedUntil: until, updatedAt: new Date() }).where(eq(orders.id, order.id));
+    await forgetSequencePlace(order.id);
   } else if (mark === "onWay") {
     // He called the customer and is heading there: the order is out for delivery.
     await db.update(orders).set({ onWayAt: new Date(), updatedAt: new Date() }).where(eq(orders.id, order.id));
@@ -85,6 +87,14 @@ export async function markOrder(_prev: MarkState, form: FormData): Promise<MarkS
   revalidatePath("/admin", "layout");
   revalidatePath("/[lang]", "layout");
   return {};
+}
+
+/** Saves the order he arranged his deliveries in (ids of his own open orders; anything else is ignored). */
+export async function saveOrderSequence(ids: unknown): Promise<{ ok: boolean }> {
+  const driver = await requireDriver();
+  if (!Array.isArray(ids) || ids.length > MAX_SEQUENCE || !ids.every((id) => Number.isInteger(id) && id > 0)) return { ok: false };
+  await saveDriverSequence(driver.id, ids as number[]);
+  return { ok: true };
 }
 
 /** Takes back a "delivered" or "cancelled" the driver tapped by mistake (his own, in the last day). */

@@ -6,6 +6,7 @@ import { cache } from "react";
 import { db } from "@/db";
 import { driverLedger, drivers, orderItems, orders, orderStatusHistory } from "@/db/schema";
 import { DRIVER_COOKIE, verifyDriverSession } from "@/lib/driver-session";
+import { arrange, mergeSequence } from "@/lib/driver-order";
 import { arrivedAt, stillPostponed } from "@/server/order-sort";
 
 /** The signed-in, active driver, or null. Checks the database so a paused driver or a new code locks the phone out at once. */
@@ -52,6 +53,45 @@ export async function openDriverOrders(driverId: number, range: DayRange) {
         desc(orders.id),
       ),
   );
+}
+
+/** The order the driver arranged his deliveries in (order ids; see src/lib/driver-order.ts). */
+export async function driverSequence(driverId: number): Promise<number[]> {
+  const [row] = await db.select({ sequence: drivers.orderSequence }).from(drivers).where(eq(drivers.id, driverId)).limit(1);
+  return row?.sequence ?? [];
+}
+
+/** Saves a new arrangement of the orders he had on screen; the ones not shown there keep their place. */
+export async function saveDriverSequence(driverId: number, moved: number[]) {
+  const [open, sequence] = await Promise.all([
+    db
+      .select({ id: orders.id, waiting: sql<number>`${stillPostponed()}` })
+      .from(orders)
+      .where(and(eq(orders.driverId, driverId), notInArray(orders.status, ["delivered", "cancelled"])))
+      .orderBy(desc(arrivedAt()), desc(orders.id)),
+    driverSequence(driverId),
+  ]);
+  const ready = open.filter((o) => !o.waiting).map((o) => ({ id: o.id, waiting: false }));
+  const full = arrange(ready, sequence).map((o) => o.id);
+  await db
+    .update(drivers)
+    .set({ orderSequence: mergeSequence(full, moved) })
+    .where(eq(drivers.id, driverId));
+}
+
+/** A postponed order loses its place, so on its day it comes back on top like a new one. */
+export async function forgetSequencePlace(orderId: number) {
+  const [row] = await db
+    .select({ driverId: drivers.id, sequence: drivers.orderSequence })
+    .from(orders)
+    .innerJoin(drivers, eq(drivers.id, orders.driverId))
+    .where(eq(orders.id, orderId))
+    .limit(1);
+  if (!row?.sequence.includes(orderId)) return;
+  await db
+    .update(drivers)
+    .set({ orderSequence: row.sequence.filter((id) => id !== orderId) })
+    .where(eq(drivers.id, row.driverId));
 }
 
 /**

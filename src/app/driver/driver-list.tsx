@@ -3,7 +3,8 @@
 import { LoaderCircle, Search, Undo2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { undoMark } from "./actions";
-import { OrderCard, type DriverOrder } from "./order-card";
+import type { DriverOrder } from "./order-card";
+import { SortableOrders } from "./sortable-orders";
 
 export type RecentOrder = { id: number; name: string; phone: string; phoneLabel: string; place: string; delivered: boolean; total: string; canUndo: boolean };
 
@@ -71,11 +72,7 @@ export function DriverList({
       ) : shown.length === 0 ? (
         <p className="mt-6 rounded-[var(--radius-lg)] bg-paper p-6 text-center text-muted">ما لقيت حتى حريف بالاسم هذا.</p>
       ) : (
-        <ul className="mt-4 space-y-4">
-          {shown.map((o) => (
-            <OrderCard key={o.id} order={o} preview={preview} dayBounds={dayBounds} />
-          ))}
-        </ul>
+        <SortableOrders orders={shown} sortable={!q} preview={preview} dayBounds={dayBounds} />
       )}
 
       {shownRecent.length > 0 ? (

@@ -1,10 +1,11 @@
 import { Package, RefreshCw } from "lucide-react";
+import { arrange } from "@/lib/driver-order";
 import { formatTND } from "@/lib/money";
 import { postponeBounds, postponedLabel } from "@/lib/postpone";
 import { cn } from "@/lib/site";
 import { customRange, PERIODS, periodRange, tunisDay, type Period } from "@/lib/stats";
 import { formatTunisianPhone, whatsappLink } from "@/lib/tunisia";
-import { doneDriverOrders, driverAccount, openDriverOrders } from "@/server/driver";
+import { doneDriverOrders, driverAccount, driverSequence, openDriverOrders } from "@/server/driver";
 import { driverLogout } from "./actions";
 import { DriverList, type RecentOrder } from "./driver-list";
 import type { DriverOrder } from "./order-card";
@@ -42,13 +43,14 @@ export async function DriverScreen({
   const range = custom ?? periodRange(period ?? "all");
   const today = tunisDay(new Date());
   const pushKey = pushPublicKey();
-  const [open, recent, account] = await Promise.all([
+  const [open, recent, account, sequence] = await Promise.all([
     openDriverOrders(driver.id, range),
     doneDriverOrders(driver.id, driver.name, range),
     driverAccount(driver.id),
+    driverSequence(driver.id),
   ]);
 
-  const cards: DriverOrder[] = open.map((o) => {
+  const unsorted: DriverOrder[] = open.map((o) => {
     const name = `${o.firstName} ${o.lastName}`.trim();
     const products = o.items.map((i) => i.name).join("، ");
     return {
@@ -72,6 +74,7 @@ export async function DriverScreen({
       whatsapp: whatsappLink(o.phone, `السلام عليكم ${o.firstName}، معاك ${driver.name} موزّع مشكاة. عندي الطلب متاعك (${products}).`),
     };
   });
+  const cards = arrange(unsorted, sequence);
 
   const recentRows: RecentOrder[] = recent.map((o) => ({
     id: o.id,

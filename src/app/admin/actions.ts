@@ -23,7 +23,7 @@ import { getCommunes, maystroEnabled, maystroWebhookUrl, registerWebhook, sendOr
 import { getSettings, saveSettings } from "@/server/settings";
 import { hashDriverCode, newDriverCode } from "@/lib/driver-session";
 import { dayLabel, parsePostponeDay } from "@/lib/postpone";
-import { driverAccount } from "@/server/driver";
+import { driverAccount, forgetSequencePlace } from "@/server/driver";
 import { clientIp, hit, isBlocked, reset } from "@/server/rate-limit";
 import { deleteImage } from "@/server/uploads";
 import { IP_BLOCK_DAYS } from "@/server/order-guard";
@@ -108,7 +108,10 @@ export async function updateOrderStatus(_prev: FormState, form: FormData): Promi
   if (status === "postponed" && !until) return { error: "اختار النهار اللي تأجّل ليه الطلب (من اليوم لـ 3 شهر)." };
   const result = await changeOrderStatus(db, orderId, status as (typeof ORDER_STATUSES)[number], admin);
   if (!result.ok) return { error: result.message };
-  if (until) await db.update(orders).set({ postponedUntil: until, updatedAt: new Date() }).where(eq(orders.id, orderId));
+  if (until) {
+    await db.update(orders).set({ postponedUntil: until, updatedAt: new Date() }).where(eq(orders.id, orderId));
+    await forgetSequencePlace(orderId);
+  }
   revalidatePath("/admin", "layout");
   revalidatePath("/driver");
   refreshStore();
