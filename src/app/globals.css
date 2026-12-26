@@ -439,3 +439,24 @@ dialog.review-dialog[open]::backdrop {
     0 0 0 4px var(--color-ink),
     0 8px 22px -6px color-mix(in srgb, currentColor 55%, transparent);
 }
+
+/*
+ * The Sabili page's sale countdown (`sale-countdown.tsx`): a lit pane in the box's blue holding
+ * yellow glass tiles. The gloss line sits at mid height; the digits stay ink on yellow, easy to read.
+ */
+.sale-pane {
+  background: radial-gradient(120% 90% at 50% 0%, #3f63ff 0%, var(--color-sabili) 55%, #001a9c 100%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 10px 34px -6px rgb(0 60 255 / 0.6);
+}
+
+.sale-tile {
+  background: linear-gradient(180deg, #fff3a6 0%, #ffe04a 47%, #ffd000 51%, #ffdf3d 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    inset 0 -8px 14px rgb(255 255 255 / 0.3),
+    0 6px 18px -4px rgb(255 210 0 / 0.6);
+}
