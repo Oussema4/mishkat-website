@@ -1,5 +1,6 @@
 "use client";
 
+import { Calculator } from "lucide-react";
 import Link from "@/components/ui/smart-link";
 import { useActionState } from "react";
 import { adminInput, FormMessage, keepValuesOnSubmit, SubmitButton } from "@/components/admin/form-bits";
@@ -31,7 +32,8 @@ function DriverItem({ driver }: { driver: DriverRow }) {
         <p className="text-muted">
           {driver.active ? "يظهر في الطلبات" : "موقوف: ما يظهرش في الطلبات الجديدة"} · وصّل {driver.delivered} · عندو توا {driver.open}
         </p>
-        <Link href={`/admin/maystro/drivers/${driver.id}`} className="inline-flex min-h-10 items-center font-medium text-ink underline-offset-4 hover:underline">
+        <Link href={`/admin/maystro/drivers/${driver.id}`} className="inline-flex min-h-11 items-center gap-2 bg-ink px-5 text-base font-bold text-paper">
+          <Calculator aria-hidden className="size-5" />
           الحسبة والتطبيق
         </Link>
         <form action={setDriverActive}>

@@ -1,6 +1,7 @@
 import { and, count, desc, eq, inArray, like, or, sql, type SQL } from "drizzle-orm";
-import { ChevronLeft, ChevronRight, Motorbike, Plus, Repeat2, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Motorbike, Plus, Repeat2, Search } from "lucide-react";
 import Image from "next/image";
+import { Fragment } from "react";
 import Link from "@/components/ui/smart-link";
 import { BULK_FORM, BulkOrdersBar } from "@/components/admin/bulk-orders";
 import { CopyButton } from "@/components/admin/copy-button";
@@ -9,6 +10,7 @@ import { db } from "@/db";
 import { drivers, ORDER_STATUSES, orders, products, type Order, type OrderStatus } from "@/db/schema";
 import { ar } from "@/i18n/ar";
 import { formatDateTime } from "@/lib/dates";
+import { ageLabel, daysOld, isOldNew, OLD_AFTER_DAYS } from "@/lib/order-age";
 import { postponedLabel } from "@/lib/postpone";
 import { formatTND } from "@/lib/money";
 import { carrierById } from "@/lib/carriers";
@@ -74,6 +76,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
     ? await db.select({ phone: orders.phone, n: count() }).from(orders).where(inArray(orders.phone, phones)).groupBy(orders.phone)
     : [];
   const ordersOf = (phone: string) => phoneCounts.find((p) => p.phone === phone)?.n ?? 1;
+
+  // New orders waiting for days are set apart from the fresh ones: a band before the first of them
+  // when the list holds only new orders (they are all at its end), and a grey row with its age anywhere.
+  const firstOld = status === "new" ? rows.find((o) => isOldNew(o))?.id : undefined;
 
   const countOf = (s: OrderStatus) => counts.find((c) => c.status === s)?.n ?? 0;
   const allCount = counts.reduce((n, c) => n + c.n, 0);
@@ -177,7 +183,15 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
             </thead>
             <tbody className="divide-y divide-line">
               {rows.map((o) => (
-                <tr key={o.id} className="group relative hover:bg-mist/50">
+                <Fragment key={o.id}>
+                {o.id === firstOld ? (
+                  <tr>
+                    <td colSpan={canDelete ? 7 : 6} className="p-0">
+                      <OldOrdersBand />
+                    </td>
+                  </tr>
+                ) : null}
+                <tr className={cn("group relative", isOldNew(o) ? "bg-mist/70 hover:bg-mist" : "hover:bg-mist/50")}>
                   {canDelete ? (
                     <td className="relative z-10 w-12 px-4 py-3">
                       <SelectBox id={o.id} reference={o.reference} />
@@ -215,7 +229,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                     <DeliveryTag order={o} driver={driverName(o.driverId)} />
                   </td>
                   <td className="px-4 py-3">
-                    <StatusBadge status={o.status} />
+                    <StatusBadge status={o.status} className={isOldNew(o) ? OLD_BADGE : undefined} />
                     {o.status === "postponed" && o.postponedUntil ? (
                       <span className="mt-1 block text-xs font-medium text-[#6b3000]">{postponedLabel(o.postponedUntil)}</span>
                     ) : null}
@@ -225,8 +239,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                     {o.noAnswerCount > 0 && o.status !== "delivered" && o.status !== "cancelled" ? (
                       <span className="mt-1 block text-xs font-medium text-[#8a6a00]">ما يهزش ×{o.noAnswerCount}</span>
                     ) : null}
+                    <AgeNote order={o} className="mt-1" />
                   </td>
                 </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -234,7 +250,13 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
           {/* Mobile list */}
           <ul className="divide-y divide-line md:hidden">
             {rows.map((o) => (
-              <li key={o.id} className="flex items-stretch">
+              <Fragment key={o.id}>
+              {o.id === firstOld ? (
+                <li>
+                  <OldOrdersBand />
+                </li>
+              ) : null}
+              <li className={cn("flex items-stretch", isOldNew(o) && "bg-mist/70")}>
                 {canDelete ? (
                   <div className="flex items-center ps-4">
                     <SelectBox id={o.id} reference={o.reference} />
@@ -245,7 +267,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                     <span dir="ltr" className="font-semibold tabular">
                       {o.reference}
                     </span>
-                    <StatusBadge status={o.status} />
+                    <StatusBadge status={o.status} className={isOldNew(o) ? OLD_BADGE : undefined} />
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex flex-wrap items-center gap-2">
@@ -255,11 +277,15 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                     <span className="font-semibold tabular">{formatTND(o.total)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm text-muted">
-                    <span>{formatDateTime(o.createdAt)}</span>
+                    <span className="flex flex-wrap items-center gap-x-2">
+                      {formatDateTime(o.createdAt)}
+                      <AgeNote order={o} />
+                    </span>
                     <DeliveryTag order={o} driver={driverName(o.driverId)} />
                   </div>
                 </Link>
               </li>
+              </Fragment>
             ))}
           </ul>
         </div>
@@ -277,6 +303,25 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
       ) : null}
     </div>
   );
+}
+
+/** "New" in grey: an order that has waited for days no longer shines like today's. */
+const OLD_BADGE = "bg-line text-muted";
+
+/** Between the fresh new orders and the ones that have waited for days. */
+function OldOrdersBand() {
+  return (
+    <p className="flex items-center gap-2 border-y-2 border-[#e08a3c] bg-[#fdd0a8] px-4 py-2.5 font-semibold text-[#6b3000]">
+      <Clock aria-hidden className="size-5" />
+      طلبات قديمة: عندها {OLD_AFTER_DAYS} أيام ولا أكثر
+    </p>
+  );
+}
+
+/** How long a new order has been waiting, once it is old. */
+function AgeNote({ order, className }: { order: Pick<Order, "status" | "createdAt">; className?: string }) {
+  if (!isOldNew(order)) return null;
+  return <span className={cn("block text-xs font-semibold text-[#8f3f00]", className)}>{ageLabel(daysOld(order.createdAt))}</span>;
 }
 
 /** The same phone number is on `n` orders. */
