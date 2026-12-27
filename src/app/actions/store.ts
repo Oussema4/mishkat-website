@@ -113,7 +113,7 @@ export async function placeOrder(input: unknown, lang?: unknown): Promise<PlaceO
       };
     }
     // Store pages are pre-rendered; refresh them so stock levels stay accurate.
-    revalidatePath("/[lang]", "layout");
+    revalidatePath("/(store)/[lang]", "layout");
     // Phone alert for the shop, sent after the customer gets their answer (a resubmit is not a new order).
     if (!result.duplicate) {
       after(() => notifyNewOrder(result.publicToken));

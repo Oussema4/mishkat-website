@@ -41,9 +41,10 @@ export type FormState = {
   code?: string;
 };
 
-/** Store pages are pre-rendered — refresh them after any catalogue/settings change. */
+/** Store pages and the Meta feed are pre-rendered — refresh them after any catalogue/settings change. The path is the folder's, "(store)" included: without it nothing is refreshed. */
 function refreshStore() {
-  revalidatePath("/[lang]", "layout");
+  revalidatePath("/(store)/[lang]", "layout");
+  revalidatePath("/datafeed.csv");
 }
 
 // ───────────── Auth ─────────────

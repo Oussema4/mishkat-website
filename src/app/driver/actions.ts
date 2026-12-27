@@ -85,7 +85,7 @@ export async function markOrder(_prev: MarkState, form: FormData): Promise<MarkS
   }
   revalidatePath("/driver");
   revalidatePath("/admin", "layout");
-  revalidatePath("/[lang]", "layout");
+  revalidatePath("/(store)/[lang]", "layout");
   return {};
 }
 
@@ -115,7 +115,7 @@ export async function undoMark(form: FormData) {
   await changeOrderStatus(db, order.id, back, { id: null, name: driverLabel(driver.name) });
   revalidatePath("/driver");
   revalidatePath("/admin", "layout");
-  revalidatePath("/[lang]", "layout");
+  revalidatePath("/(store)/[lang]", "layout");
 }
 
 /**
