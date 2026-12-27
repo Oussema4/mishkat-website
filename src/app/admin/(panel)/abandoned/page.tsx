@@ -155,16 +155,16 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/admin/
           {leads.map((l) => {
             const typing = now - l.updatedAt.getTime() < ABANDONED_AFTER_MS;
             const name = `${l.firstName} ${l.lastName}`.trim() || "بلا اسم";
-            // The sale message the shop sends to unfinished checkouts. Its prices are written out: update them when the sale ends.
+            // The message the shop sends to unfinished checkouts. Its prices are written out: update them when the shop's prices change.
             const wa = [
               `السلام عليكم${l.firstName ? ` ${l.firstName}` : ""} 👋`,
               "معاك مشكاة، أصحاب لعبة سبيلي.",
               "لاحظنا اللي بديت طلب على السيت وما كمّلتوش. مازلت تحب تاخذها؟",
               "",
-              "عندنا خبر باهي: سبيلي توّا في تخفيض 🎉",
-              "• لعبة وحدة: 48 د.ت عوض 59",
-              "• زوز ألعاب: 90 د.ت عوض 118",
-              "• 3 ألعاب: 120 د.ت عوض 177",
+              "الأسوام:",
+              "• لعبة وحدة: 59 د.ت",
+              "• زوز ألعاب: 100 د.ت",
+              "• 3 ألعاب: 144 د.ت",
               "",
               "التوصيل 8 د.ت لكل الولايات، وتخلّص كي توصلك.",
               "ابعثلنا هنا كمّ من لعبة تحب ونكمّلولك الطلب",

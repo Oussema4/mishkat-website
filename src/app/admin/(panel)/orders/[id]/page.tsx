@@ -73,7 +73,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
   const editable = (order.status === "new" || order.status === "postponed") && order.maystroState !== "sent";
   const communes = editable ? await getCommunes() : null;
 
-  // A new order (not confirmed yet, the customer didn't answer): the sale message. Its prices are written out: update them when the sale ends.
+  // A new order (not confirmed yet, the customer didn't answer). It gives this order's own total: the shop's price may have changed since it was placed.
   const waText =
     order.status === "new"
       ? [
@@ -81,12 +81,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
           "معاك مشكاة. عملت طلب على لعبة سبيلي وحاولنا نكلموك باش نأكدوه، أما ما لحقناكش.",
           "مازلت تحب تاخذها؟",
           "",
-          "وزيد خبر باهي: توّا سبيلي في تخفيض، وطلبك يتحسب بالسوم الجديد 🎉",
-          "• لعبة وحدة: 48 د.ت عوض 59",
-          "• زوز ألعاب: 90 د.ت عوض 118",
-          "• 3 ألعاب: 120 د.ت عوض 177",
-          "",
-          "التوصيل 8 د.ت لكل الولايات، وتخلّص كي توصلك.",
+          `مجموع طلبك ${formatTND(order.total)} بالتوصيل، وتخلّص كي توصلك.`,
           "جاوبنا بـ «نعم» وقلّنا وقتاش يناسبك نكلموك، ونبعثوهالك في أقرب وقت.",
         ].join("\n")
       : `السلام عليكم ${order.firstName}، معك مشكاة بخصوص طلبك رقم ${order.reference} (${formatTND(order.total)}).`;
